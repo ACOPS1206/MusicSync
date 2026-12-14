@@ -18,7 +18,7 @@ const pairs={};
 const invite=randomBytes(32).toString('base64url'), sessions=new Set(), targets=new Map(), activeIDs=new Map();
 const lanIP=Object.values(networkInterfaces()).flat().find(x=>x?.family==='IPv4'&&!x.internal)?.address||'127.0.0.1';
 const port=Number(process.env.PORT||8443), bind=process.env.MUSICSYNC_WEB_BIND||'0.0.0.0';
-const staticFiles={'/':['index.html','text/html'], '/app.mjs':['app.mjs','text/javascript'],'/sync.mjs':['sync.mjs','text/javascript'],'/style.css':['style.css','text/css']};
+const staticFiles={'/':['index.html','text/html'], '/app.mjs':['app.mjs','text/javascript'],'/sync.mjs':['sync.mjs','text/javascript'],'/style.css':['style.css','text/css'],'/icon.png':['icon.png','image/png']};
 function equal(a,b){return typeof a==='string'&&Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));}
 const cookie=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('musicsync='))?.slice(10);
 const authenticated=req=>sessions.has(cookie(req));
