@@ -1,0 +1,48 @@
+name: Publish MusicSync v0.10.4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.10.4.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: musicsync-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: v0.10.4
+      RELEASE_SHA: 0f36d1b5efa96845cc7a7dbe18fead8a1d319ff3
+      APPLE_RUN: '49358522502'
+      WEB_RUN: '49358522547'
+      PORTS_RUN: '49358522513'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Wait for all three builds to succeed
+        shell: bash
+        run: |
+          for run in "$APPLE_RUN" "$WEB_RUN" "$PORTS_RUN"; do
+            while true; do
+              status="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.status')"
+              if [ "$status" = completed ]; then
+                test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion')" = success
+                break
+              fi
+              sleep 30
+            done
+          done
+      - name: Verify sources, download builds, stage and publish release
+        run: python3 scripts/publish_release.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MusicSync-Release-checksums
+          path: dist/release/SHA256SUMS.txt
+          if-no-files-found: ignore
