@@ -17,9 +17,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: v0.10.4
-      RELEASE_SHA: 0f36d1b5efa96845cc7a7dbe18fead8a1d319ff3
-      APPLE_RUN: '49358522502'
-      WEB_RUN: '49358522547'
+      RELEASE_SHA: 4adef5165c639648030a4eb0fc5818b8dede6059
+      APPLE_RUN: '49363259632'
+      WEB_RUN: '49564555298'
       PORTS_RUN: '49358522513'
     steps:
       - uses: actions/checkout@v4
